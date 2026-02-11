@@ -1,11 +1,11 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { FileText, PlusCircle, Target, TrendingUp, Clock, ArrowRight, BarChart3 } from "lucide-react";
+import { FileText, PlusCircle, Target, TrendingUp, Clock, ArrowRight, BarChart3, Building2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useUserResumes } from "@/contexts/UserResumesContext";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis, PieChart, Pie, Cell } from "recharts";
 import { computeAtsScore } from "@/lib/atsScore";
 import type { StoredResume } from "@/lib/userResumes";
 
@@ -47,6 +47,36 @@ export default function Dashboard() {
     fullTitle: r.title,
     atsScore: getAtsScore(r),
   }));
+
+  // Company & Role Analytics
+  const companyCount = new Map<string, number>();
+  const roleCount = new Map<string, number>();
+  
+  resumes.forEach((resume) => {
+    const company = resume.title.split(" - ")[0] || "Unnamed";
+    const role = resume.role || "General";
+    companyCount.set(company, (companyCount.get(company) || 0) + 1);
+    roleCount.set(role, (roleCount.get(role) || 0) + 1);
+  });
+
+  const companyData = Array.from(companyCount.entries())
+    .map(([name, count]) => ({ name, value: count }))
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 6);
+
+  const roleData = Array.from(roleCount.entries())
+    .map(([name, count]) => ({ name, value: count }))
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 6);
+
+  const COMPANY_COLORS = [
+    "hsl(var(--accent))",
+    "hsl(45 100% 50%)",
+    "hsl(48 96% 53%)",
+    "hsl(var(--destructive))",
+    "hsl(142 71% 45%)",
+    "hsl(217 91% 60%)",
+  ];
 
   const atsChartConfig = {
     atsScore: {
@@ -161,6 +191,99 @@ export default function Dashboard() {
           </Card>
         ))}
       </div>
+
+      {/* Company & Role Analytics */}
+      {resumes.length > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Top Companies/Targets */}
+          <Card className="shadow-soft">
+            <CardHeader>
+              <CardTitle className="font-display text-lg flex items-center gap-2">
+                <Building2 className="w-5 h-5 text-accent" />
+                Companies Targeted
+              </CardTitle>
+              <CardDescription>
+                Frequency of companies in your resumes
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {companyData.length > 0 ? (
+                  companyData.map((item, idx) => (
+                    <div key={idx} className="flex items-center justify-between">
+                      <div className="flex items-center gap-3 flex-1">
+                        <div
+                          className="w-3 h-3 rounded-full"
+                          style={{ backgroundColor: COMPANY_COLORS[idx] }}
+                        />
+                        <span className="text-sm font-medium text-foreground truncate">
+                          {item.name.length > 20 ? item.name.slice(0, 20) + "…" : item.name}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-semibold text-foreground">
+                          {item.value}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          {Math.round((item.value / resumes.length) * 100)}%
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-sm text-muted-foreground text-center py-4">
+                    No company data yet
+                  </p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Top Roles */}
+          <Card className="shadow-soft">
+            <CardHeader>
+              <CardTitle className="font-display text-lg flex items-center gap-2">
+                <Target className="w-5 h-5 text-accent" />
+                Resume Types
+              </CardTitle>
+              <CardDescription>
+                Distribution of resume categories
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {roleData.length > 0 ? (
+                  roleData.map((item, idx) => (
+                    <div key={idx} className="flex items-center justify-between">
+                      <div className="flex items-center gap-3 flex-1">
+                        <div
+                          className="w-3 h-3 rounded-full"
+                          style={{ backgroundColor: COMPANY_COLORS[idx] }}
+                        />
+                        <span className="text-sm font-medium text-foreground capitalize truncate">
+                          {item.name}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-semibold text-foreground">
+                          {item.value}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          {Math.round((item.value / resumes.length) * 100)}%
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-sm text-muted-foreground text-center py-4">
+                    No role data yet
+                  </p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       {/* Recent Resumes */}
       <Card className="shadow-soft">

@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { MessageCircle, FileText, Zap, ArrowRight } from "lucide-react";
+import PublicHeader from "@/components/PublicHeader";
 
 export default function ResumeBuilderSelectPage() {
   const builders = [
@@ -51,7 +52,8 @@ export default function ResumeBuilderSelectPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100 text-slate-900">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <PublicHeader />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32">
         {/* Header */}
         <div className="text-center mb-16">
           <h1 className="text-4xl sm:text-5xl font-bold mb-4 text-slate-900">Choose Your Path</h1>

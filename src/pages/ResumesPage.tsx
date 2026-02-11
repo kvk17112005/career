@@ -39,12 +39,12 @@ export default function ResumesPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="font-display text-2xl font-bold text-foreground">My Resumes</h1>
-          <p className="text-muted-foreground text-sm">Manage all your generated resumes</p>
+          <p className="text-muted-foreground text-sm">Manage all your AI-generated resumes</p>
         </div>
         <Button asChild className="gradient-gold hover:opacity-90 shadow-gold text-navy-dark">
           <Link to="/chat">
             <PlusCircle className="w-4 h-4 mr-2" />
-            New Resume
+            Create New Resume
           </Link>
         </Button>
       </div>
@@ -53,14 +53,41 @@ export default function ResumesPage() {
         <Card className="shadow-soft">
           <CardContent className="py-12 text-center">
             <FileText className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <p className="text-muted-foreground mb-2">No resumes yet</p>
-            <p className="text-sm text-muted-foreground mb-4">
-              Create a resume with AI in the chat, then generate PDF to save it here.
+            <p className="text-muted-foreground mb-2 font-semibold">No resumes yet</p>
+            <p className="text-sm text-muted-foreground mb-6 max-w-md mx-auto">
+              Create your first AI-powered resume. Simply select a company type, answer AI questions, and generate a professional resume!
             </p>
+            
+            <div className="bg-accent/10 border border-accent/50 rounded-lg p-4 mb-6 text-left max-w-md mx-auto">
+              <h3 className="font-semibold text-foreground mb-3">Quick Process:</h3>
+              <ol className="space-y-2 text-sm text-muted-foreground">
+                <li className="flex gap-2">
+                  <span className="font-bold text-accent">1.</span>
+                  <span>Select your target company type (MNC, Startup, etc.)</span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="font-bold text-accent">2.</span>
+                  <span>Chat with AI about your experience and skills</span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="font-bold text-accent">3.</span>
+                  <span>Click "Generate Resume" when ready</span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="font-bold text-accent">4.</span>
+                  <span>Complete secure payment (₹499)</span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="font-bold text-accent">5.</span>
+                  <span>Download and save your professional resume</span>
+                </li>
+              </ol>
+            </div>
+            
             <Button asChild className="gradient-gold hover:opacity-90 shadow-gold text-navy-dark">
               <Link to="/chat">
                 <PlusCircle className="w-4 h-4 mr-2" />
-                Create resume
+                Create First Resume
               </Link>
             </Button>
           </CardContent>

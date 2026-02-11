@@ -1,7 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Check, Zap } from "lucide-react";
+import { Check } from "lucide-react";
 import { useState } from "react";
+import PublicHeader from "@/components/PublicHeader";
 
 export default function PricingPage() {
   const [searchParams] = useSearchParams();
@@ -51,34 +52,15 @@ export default function PricingPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100 text-slate-900">
       {/* Navigation */}
-      <nav className="fixed w-full top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-yellow-500 flex items-center justify-center">
-                <span className="text-slate-900 font-bold">R</span>
-              </div>
-              <span className="font-bold text-lg text-slate-900">Cavario.ai</span>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <PublicHeader />
 
       <div className="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
-          <Link to="/">
-            <Button variant="ghost" className="text-slate-600 hover:text-slate-900 gap-2 mb-12">
-              <ArrowLeft className="w-4 h-4" />
-              Back to Home
-            </Button>
-          </Link>
 
           {/* Header */}
-          <div className="text-center mb-16 animate-fade-in">
-            <h1 className="text-5xl font-bold mb-6 bg-gradient-to-r from-yellow-400 to-yellow-300 bg-clip-text text-transparent">
-              Simple, Transparent Pricing
-            </h1>
-            <p className="text-xl text-slate-300 max-w-2xl mx-auto">
+          <div className="text-center mb-20 animate-fade-in">
+            <h1 className="text-5xl sm:text-6xl font-bold mb-6 bg-gradient-to-r from-yellow-500 to-orange-600 bg-clip-text text-transparent">Simple, Transparent Pricing</h1>
+            <p className="text-xl text-slate-600 max-w-3xl mx-auto font-medium">
               Choose the plan that works best for you. All plans include AI-powered features and professional templates.
             </p>
           </div>

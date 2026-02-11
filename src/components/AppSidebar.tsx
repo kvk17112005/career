@@ -1,4 +1,4 @@
-import { FileText, Home, History, Settings, PlusCircle, LogOut, User } from "lucide-react";
+import { FileText, Home, History, Settings, PlusCircle, LogOut, User, Zap } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { Link } from "react-router-dom";
 import {
@@ -19,6 +19,7 @@ const mainItems = [
   { title: "Dashboard", url: "/dashboard", icon: Home },
   { title: "New Resume", url: "/builder-select", icon: PlusCircle },
   { title: "My Resumes", url: "/resumes", icon: History },
+  { title: "ATS Checker", url: "/ats-checker", icon: Zap },
 ];
 
 const settingsItems = [

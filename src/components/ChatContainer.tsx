@@ -5,7 +5,7 @@ import { ChatInput } from "./ChatInput";
 import { TypingIndicator } from "./TypingIndicator";
 import { useChat } from "@/hooks/useChat";
 import { Button } from "@/components/ui/button";
-import { RotateCcw, FileText, Sparkles, ArrowLeft, Download, Building2, Server, Rocket, Globe, ClipboardList } from "lucide-react";
+import { RotateCcw, FileText, Sparkles, ArrowLeft, Download, Building2, Server, Rocket, Globe, ClipboardList, Lock, CheckCircle, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
 import { downloadResumeAsPdf, looksLikeCompleteResume } from "@/lib/pdfResume";
 import { computeAtsScore } from "@/lib/atsScore";
@@ -29,6 +29,7 @@ export function ChatContainer() {
   const [subscriptionChecked, setSubscriptionChecked] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<ResumeCategory | null>(null);
   const [pdfGenerated, setPdfGenerated] = useState(false);
+  const [paymentJustCompleted, setPaymentJustCompleted] = useState(false);
   const { user } = useAuth();
   const { addResume } = useUserResumes();
   const { messages, isLoading, sendMessage, initializeChat, resetChat, isInitialized } = useChat();
@@ -36,6 +37,7 @@ export function ChatContainer() {
   const resumeTypeFromUrl = searchParams.get("resumeType") as ResumeCategory | null;
 
   const hasSubscription = () => localStorage.getItem(SUBSCRIPTION_KEY) === "true";
+  
   useEffect(() => {
     // allow visiting chat without subscription check; payment will be required at generation/download time
     setSubscriptionChecked(true);
@@ -43,6 +45,7 @@ export function ChatContainer() {
     // If coming from payment page with resumeType, initialize chat with that type
     if (resumeTypeFromUrl && !isInitialized) {
       setSelectedCategory(resumeTypeFromUrl);
+      setPaymentJustCompleted(true);
       initializeChat(resumeTypeFromUrl);
     }
   }, [resumeTypeFromUrl, isInitialized, initializeChat]);
@@ -50,6 +53,33 @@ export function ChatContainer() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isLoading]);
+
+  // Auto-save resume after payment when returning from download page
+  useEffect(() => {
+    if (paymentJustCompleted && hasSubscription() && messages.length > 0 && !isLoading) {
+      try {
+        const categoryLabel = selectedCategory
+          ? CATEGORIES.find((c) => c.id === selectedCategory)?.label ?? "Resume"
+          : "Resume";
+        
+        if (user?.id) {
+          addResume({
+            title: `${categoryLabel} - ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" })}`,
+            role: categoryLabel,
+            created: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+            status: "Complete",
+            messages: messages.map((m) => ({ role: m.role, content: m.content })),
+            atsScore: computeAtsScore(messages.map((m) => ({ role: m.role, content: m.content }))),
+          });
+          toast.success("Resume saved to your library!");
+        }
+      } catch (err) {
+        console.error("Failed to auto-save resume:", err);
+      } finally {
+        setPaymentJustCompleted(false);
+      }
+    }
+  }, [paymentJustCompleted, hasSubscription(), messages, isLoading, selectedCategory, user?.id, addResume]);
 
   const lastMessage = messages[messages.length - 1];
   const isStreaming = isLoading && lastMessage?.role === "assistant";
@@ -60,38 +90,9 @@ export function ChatContainer() {
   const canShowDownloadPdf = pdfGenerated && !isLoading;
 
   const handleGeneratePdf = () => {
-    // Require subscription/payment before generating
-    if (!hasSubscription()) {
-      // redirect to payment page and come back to chat after payment
-      const rt = selectedCategory ?? "product_mnc";
-      navigate(`/download?returnTo=chat&resumeType=${rt}`);
-      return;
-    }
-
-    // Generate PDF after chat is complete
-    try {
-      downloadResumeAsPdf(messages);
-      setPdfGenerated(true);
-      if (user?.id) {
-        const categoryLabel = selectedCategory
-          ? CATEGORIES.find((c) => c.id === selectedCategory)?.label ?? "Resume"
-          : "Resume";
-        addResume({
-          title: `${categoryLabel} - ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`,
-          role: categoryLabel,
-          created: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
-          status: "Complete",
-          messages: messages.map((m) => ({ role: m.role, content: m.content })),
-          atsScore: computeAtsScore(messages.map((m) => ({ role: m.role, content: m.content }))),
-        });
-        toast.success("PDF generated and saved to your dashboard.");
-      } else {
-        toast.success("PDF generated. You can download it below.");
-      }
-    } catch (err) {
-      console.error("PDF generation failed:", err);
-      toast.error("Failed to generate PDF. Please try again.");
-    }
+    // Always redirect to payment page when generate is clicked
+    const rt = selectedCategory ?? "product_mnc";
+    navigate(`/download?returnTo=chat&resumeType=${rt}`);
   };
 
   const handleDownloadResume = () => {
@@ -240,13 +241,13 @@ export function ChatContainer() {
           {messages.length === 0 && !isLoading && (
             <div className="text-center py-12 animate-fade-in">
               <div className="w-16 h-16 rounded-2xl gradient-gold flex items-center justify-center shadow-gold mx-auto mb-4">
-                <FileText className="w-8 h-8 text-navy-dark" />
+                <Sparkles className="w-8 h-8 text-navy-dark" />
               </div>
               <h2 className="font-display text-xl font-semibold text-foreground mb-2">
-                Building your resume…
+                Let's build your resume
               </h2>
               <p className="text-muted-foreground text-sm max-w-md mx-auto">
-                Asking the first question…
+                I'll ask you tailored questions based on your category choice. Answer honestly and take your time!
               </p>
             </div>
           )}
@@ -261,6 +262,36 @@ export function ChatContainer() {
           ))}
 
           {showTyping && <TypingIndicator />}
+
+          {/* Resume Complete Message */}
+          {canShowGeneratePdf && !isLoading && (
+            <div className="mt-8 p-6 bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 border-2 border-yellow-300 rounded-2xl animate-fade-in shadow-lg">
+              <div className="flex items-start gap-4">
+                <div className="w-10 h-10 rounded-lg bg-yellow-200 flex items-center justify-center flex-shrink-0">
+                  <CheckCircle className="w-6 h-6 text-yellow-700" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-yellow-900 mb-1">✨ Resume Ready to Generate!</h3>
+                  <p className="text-sm text-yellow-800 mb-4">
+                    All your information is collected. Generate your professional resume now!
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <Button
+                      onClick={handleGeneratePdf}
+                      className="bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-slate-900 font-semibold gap-2 flex-1 sm:flex-none h-11 text-base"
+                    >
+                      <Sparkles className="w-4 h-4" />
+                      Generate Resume
+                    </Button>
+                    <p className="text-xs text-yellow-700 flex items-center gap-1 self-center whitespace-nowrap">
+                      <Zap className="w-3 h-3" />
+                      Secure payment required
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
           
           <div ref={messagesEndRef} />
         </div>
@@ -269,37 +300,7 @@ export function ChatContainer() {
       {/* Input */}
       <div className="flex-shrink-0 border-t border-border bg-card/80 backdrop-blur-sm px-4 py-4">
         <div className="max-w-3xl mx-auto space-y-3">
-          {canShowGeneratePdf && (
-            <div className="flex justify-center">
-              <Button
-                onClick={handleGeneratePdf}
-                className="bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-slate-900 font-semibold gap-2 shadow-md"
-              >
-                <FileText className="w-4 h-4" />
-                Generate PDF
-              </Button>
-            </div>
-          )}
-          {canShowDownloadPdf && (
-            <div className="flex flex-wrap justify-center gap-3">
-              <Button
-                onClick={handleDownloadResume}
-                className="bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-slate-900 font-semibold gap-2 shadow-md"
-              >
-                <Download className="w-4 h-4" />
-                Download PDF
-              </Button>
-              <Button
-                onClick={handleReviewResume}
-                variant="outline"
-                className="border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold gap-2"
-              >
-                <ClipboardList className="w-4 h-4" />
-                Review
-              </Button>
-            </div>
-          )}
-          <ChatInput onSend={sendMessage} disabled={isLoading} />
+          <ChatInput onSend={sendMessage} disabled={isLoading || canShowGeneratePdf} />
           <p className="text-[11px] text-muted-foreground text-center mt-2">
             AI may produce inaccurate information. Always review your resume before submitting.
           </p>

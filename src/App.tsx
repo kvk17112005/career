@@ -21,6 +21,7 @@ import ResumeBuilderSelectPage from "./pages/ResumeBuilderSelectPage";
 import PricingPage from "./pages/PricingPage";
 import ProfilePage from "./pages/ProfilePage";
 import DownloadPage from "./pages/DownloadPage";
+import ATSCheckerPage from "./pages/ATSCheckerPage";
 import Footer from "./components/Footer";
 import { useAuth } from "./contexts/AuthContext";
 
@@ -62,6 +63,7 @@ const App = () => (
               <Route element={<ProtectedRoute><DashboardLayout><Index /></DashboardLayout></ProtectedRoute>} path="/dashboard" />
               <Route element={<ProtectedRoute><DashboardLayout><ChatPage /></DashboardLayout></ProtectedRoute>} path="/chat" />
               <Route element={<ProtectedRoute><DashboardLayout><ResumesPage /></DashboardLayout></ProtectedRoute>} path="/resumes" />
+              <Route element={<ProtectedRoute><DashboardLayout><ATSCheckerPage /></DashboardLayout></ProtectedRoute>} path="/ats-checker" />
               <Route element={<ProtectedRoute><DashboardLayout><SettingsPage /></DashboardLayout></ProtectedRoute>} path="/settings" />
               <Route element={<ProtectedRoute><DashboardLayout><ProfilePage /></DashboardLayout></ProtectedRoute>} path="/profile" />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

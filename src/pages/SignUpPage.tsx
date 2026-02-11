@@ -1,11 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, Mail, Lock, User, Phone, MapPin } from "lucide-react";
+import { useNavigate, Link } from "react-router-dom";
+import { Mail, Lock, User, Phone, MapPin } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
+import PublicHeader from "@/components/PublicHeader";
 
 export default function SignUpPage() {
   const navigate = useNavigate();
@@ -62,62 +63,16 @@ export default function SignUpPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100 text-slate-900 flex flex-col">
       {/* Navigation */}
-      <nav className="fixed w-full top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center gap-3">
-              <Link to="/" className="flex items-center gap-2 group">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center shadow-lg">
-                  <span className="text-slate-900 font-bold text-sm">R</span>
-                </div>
-                <span className="font-bold text-lg text-slate-900">Cavario.ai</span>
-              </Link>
-              <div className="hidden sm:flex gap-2 ml-4">
-                <Link to="/">
-                  <Button variant="ghost" className="text-slate-700 hover:bg-slate-100 transition-all">Home</Button>
-                </Link>
-                <Link to="/about">
-                  <Button variant="ghost" className="text-slate-700 hover:bg-slate-100 transition-all">About</Button>
-                </Link>
-                <Link to="/how-it-works">
-                  <Button variant="ghost" className="text-slate-700 hover:bg-slate-100 transition-all">How It Works</Button>
-                </Link>
-                <Link to="/pricing">
-                  <Button variant="ghost" className="text-slate-700 hover:bg-slate-100 transition-all">Pricing</Button>
-                </Link>
-              </div>
-            </div>
+      <PublicHeader />
 
-            <div className="flex items-center gap-2">
-              <Link to="/dashboard">
-                <Button variant="outline" className="border-slate-300 text-slate-900 hover:bg-slate-100 transition-all">Dashboard</Button>
-              </Link>
-              <Link to="/signin">
-                <Button variant="outline" className="border-slate-300 text-slate-900 hover:bg-slate-100 transition-all">Sign In</Button>
-              </Link>
-              <Link to="/signup">
-                <Button className="bg-yellow-500 text-slate-900 hover:from-yellow-600 hover:to-orange-600 transition-all">Sign Up</Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
-
-      <div className="flex-1 flex items-center justify-center px-4 pt-20">
+      <div className="flex-1 flex items-center justify-center px-4 pt-20 pb-20 overflow-y-auto">
         <div className="w-full max-w-md">
-          <Link to="/">
-            <Button variant="ghost" className="text-slate-600 hover:text-slate-900 gap-2 mb-8">
-              <ArrowLeft className="w-4 h-4" />
-              Back to Home
-            </Button>
-          </Link>
-
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold mb-2 text-slate-900">Create Account</h1>
-            <p className="text-slate-700">Join Cavario.ai and start building your professional resume</p>
+          <div className="text-center mb-12">
+            <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-yellow-500 to-orange-600 bg-clip-text text-transparent">Create Account</h1>
+            <p className="text-slate-600 font-medium">Join Cavario.ai and start building your professional resume</p>
           </div>
 
-          <form onSubmit={handleSignUp} className="space-y-5 bg-white p-8 rounded-2xl border border-slate-200 shadow-lg">
+          <form onSubmit={handleSignUp} className="space-y-5 bg-white/80 backdrop-blur-sm p-8 rounded-2xl border border-slate-200 shadow-xl hover:shadow-2xl transition-shadow">
             {error && (
               <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
                 {error}
@@ -129,7 +84,7 @@ export default function SignUpPage() {
                 Full Name *
               </Label>
               <div className="relative">
-                <User className="absolute left-3 top-3 w-5 h-5 text-slate-400" />
+                <User className="absolute left-3 top-3.5 w-5 h-5 text-slate-400" />
                 <Input
                   id="name"
                   name="name"
@@ -137,7 +92,7 @@ export default function SignUpPage() {
                   placeholder="John Doe"
                   value={formData.name}
                   onChange={handleChange}
-                  className="bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-400 pl-10 focus:bg-white focus:border-yellow-500"
+                  className="bg-slate-50 border border-slate-300 text-slate-900 placeholder:text-slate-400 pl-10 py-2.5 focus:bg-white focus:border-yellow-500 focus:ring-2 focus:ring-yellow-200 rounded-lg transition-all"
                 />
               </div>
             </div>
@@ -147,7 +102,7 @@ export default function SignUpPage() {
                 Email Address *
               </Label>
               <div className="relative">
-                <Mail className="absolute left-3 top-3 w-5 h-5 text-slate-400" />
+                <Mail className="absolute left-3 top-3.5 w-5 h-5 text-slate-400" />
                 <Input
                   id="email"
                   name="email"
@@ -155,7 +110,7 @@ export default function SignUpPage() {
                   placeholder="you@example.com"
                   value={formData.email}
                   onChange={handleChange}
-                  className="bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-400 pl-10 focus:bg-white focus:border-yellow-500"
+                  className="bg-slate-50 border border-slate-300 text-slate-900 placeholder:text-slate-400 pl-10 py-2.5 focus:bg-white focus:border-yellow-500 focus:ring-2 focus:ring-yellow-200 rounded-lg transition-all"
                 />
               </div>
             </div>
@@ -165,7 +120,7 @@ export default function SignUpPage() {
                 Password *
               </Label>
               <div className="relative">
-                <Lock className="absolute left-3 top-3 w-5 h-5 text-slate-400" />
+                <Lock className="absolute left-3 top-3.5 w-5 h-5 text-slate-400" />
                 <Input
                   id="password"
                   name="password"
@@ -173,7 +128,7 @@ export default function SignUpPage() {
                   placeholder="••••••••"
                   value={formData.password}
                   onChange={handleChange}
-                  className="bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-400 pl-10 focus:bg-white focus:border-yellow-500"
+                  className="bg-slate-50 border border-slate-300 text-slate-900 placeholder:text-slate-400 pl-10 py-2.5 focus:bg-white focus:border-yellow-500 focus:ring-2 focus:ring-yellow-200 rounded-lg transition-all"
                 />
               </div>
             </div>
@@ -183,7 +138,7 @@ export default function SignUpPage() {
                 Confirm Password *
               </Label>
               <div className="relative">
-                <Lock className="absolute left-3 top-3 w-5 h-5 text-slate-400" />
+                <Lock className="absolute left-3 top-3.5 w-5 h-5 text-slate-400" />
                 <Input
                   id="confirmPassword"
                   name="confirmPassword"
@@ -191,7 +146,7 @@ export default function SignUpPage() {
                   placeholder="••••••••"
                   value={formData.confirmPassword}
                   onChange={handleChange}
-                  className="bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-400 pl-10 focus:bg-white focus:border-yellow-500"
+                  className="bg-slate-50 border border-slate-300 text-slate-900 placeholder:text-slate-400 pl-10 py-2.5 focus:bg-white focus:border-yellow-500 focus:ring-2 focus:ring-yellow-200 rounded-lg transition-all"
                 />
               </div>
             </div>
@@ -201,7 +156,7 @@ export default function SignUpPage() {
                 Phone Number (Optional)
               </Label>
               <div className="relative">
-                <Phone className="absolute left-3 top-3 w-5 h-5 text-slate-400" />
+                <Phone className="absolute left-3 top-3.5 w-5 h-5 text-slate-400" />
                 <Input
                   id="phone"
                   name="phone"
@@ -209,7 +164,7 @@ export default function SignUpPage() {
                   placeholder="+91 98765 43210"
                   value={formData.phone}
                   onChange={handleChange}
-                  className="bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-400 pl-10 focus:bg-white focus:border-yellow-500"
+                  className="bg-slate-50 border border-slate-300 text-slate-900 placeholder:text-slate-400 pl-10 py-2.5 focus:bg-white focus:border-yellow-500 focus:ring-2 focus:ring-yellow-200 rounded-lg transition-all"
                 />
               </div>
             </div>
@@ -219,7 +174,7 @@ export default function SignUpPage() {
                 Location (Optional)
               </Label>
               <div className="relative">
-                <MapPin className="absolute left-3 top-3 w-5 h-5 text-slate-400" />
+                <MapPin className="absolute left-3 top-3.5 w-5 h-5 text-slate-400" />
                 <Input
                   id="location"
                   name="location"
@@ -227,7 +182,7 @@ export default function SignUpPage() {
                   placeholder="City, Country"
                   value={formData.location}
                   onChange={handleChange}
-                  className="bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-400 pl-10 focus:bg-white focus:border-yellow-500"
+                  className="bg-slate-50 border border-slate-300 text-slate-900 placeholder:text-slate-400 pl-10 py-2.5 focus:bg-white focus:border-yellow-500 focus:ring-2 focus:ring-yellow-200 rounded-lg transition-all"
                 />
               </div>
             </div>
