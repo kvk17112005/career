@@ -7,7 +7,6 @@ import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import PublicHeader from "@/components/PublicHeader";
-
 export default function SignUpPage() {
   const navigate = useNavigate();
   const { signup } = useAuth();
